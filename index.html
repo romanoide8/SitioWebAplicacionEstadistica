@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Análisis - Versión PC</title>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 40px; background: #f5f5f5; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .code-input { font-size: 24px; padding: 15px; width: 100%; text-align: center; letter-spacing: 3px; margin: 20px 0; border: 2px solid #005586; border-radius: 5px; }
+        .btn { background: #005586; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 5px; cursor: pointer; }
+        .btn:hover { background: #003456; }
+        .message { margin: 15px 0; padding: 10px; border-radius: 5px; display: none; }
+        .success { background: #d4ffd4; color: #006600; border: 1px solid #00aa00; }
+        .error { background: #ffd4d4; color: #aa0000; border: 1px solid #ff0000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 App de Análisis de Datos</h1>
+        <p>Versión PC con teclado y monitor completo</p>
+        
+        <p>Ingresa el código que ves en tu app móvil:</p>
+        
+        <input type="text" id="code" class="code-input" placeholder="Ej: DATA-3-15" maxlength="20">
+        
+        <button class="btn" onclick="verificarCodigo()">Acceder</button>
+        
+        <div id="message" class="message"></div>
+        
+        <div style="margin-top: 30px; text-align: left; background: #f0f8ff; padding: 15px; border-radius: 5px;">
+            <h3>📱 ¿Cómo obtener el código?</h3>
+            <ol>
+                <li>Abre la <strong>app móvil</strong> en tu celular</li>
+                <li>Presiona <strong>"Usar en PC"</strong></li>
+                <li>Copia el código (ej: <code>DATA-3-15</code>)</li>
+                <li>Pégalo aquí arriba</li>
+            </ol>
+        </div>
+        
+        <p style="margin-top: 20px; font-size: 12px; color: #666;">
+            💡 El código cambia diariamente. Requiere la app móvil.
+        </p>
+    </div>
+
+    <script>
+    function verificarCodigo() {
+        const codigo = document.getElementById('code').value.trim().toUpperCase();
+        const message = document.getElementById('message');
+        
+        message.style.display = 'none';
+        
+        // Validación SIMPLE
+        if (!codigo.startsWith('DATA-')) {
+            mostrarError('El código debe comenzar con DATA-');
+            return;
+        }
+        
+        const partes = codigo.split('-');
+        if (partes.length !== 3) {
+            mostrarError('Formato: DATA-número-número (ej: DATA-3-15)');
+            return;
+        }
+        
+        // Validar fecha aproximada
+        const hoy = new Date();
+        const diaSemanaActual = hoy.getDay() || 7;
+        const diaMesActual = hoy.getDate();
+        
+        const diaSemana = parseInt(partes[1]);
+        const diaMes = parseInt(partes[2]);
+        
+        if (isNaN(diaSemana) || diaSemana < 1 || diaSemana > 7) {
+            mostrarError('Primer número debe ser 1-7 (día de semana)');
+            return;
+        }
+        
+        if (isNaN(diaMes) || diaMes < 1 || diaMes > 31) {
+            mostrarError('Segundo número debe ser 1-31 (día del mes)');
+            return;
+        }
+        
+        // Permitir ±1 día de diferencia
+        if (Math.abs(diaSemana - diaSemanaActual) > 1 || 
+            Math.abs(diaMes - diaMesActual) > 1) {
+            mostrarError('Código expirado. Obtén uno nuevo de la app móvil.');
+            return;
+        }
+        
+        // ✅ ÉXITO - Redirigir a app Flutter
+        mostrarExito('✅ Código válido. Redirigiendo...');
+        
+        // Guardar en localStorage
+        localStorage.setItem('app_codigo', codigo);
+        
+        // Redirigir después de 1 segundo
+        setTimeout(() => {
+            window.location.href = 'app.html';
+        }, 1000);
+    }
+    
+    function mostrarError(texto) {
+        const message = document.getElementById('message');
+        message.className = 'message error';
+        message.textContent = texto;
+        message.style.display = 'block';
+    }
+    
+    function mostrarExito(texto) {
+        const message = document.getElementById('message');
+        message.className = 'message success';
+        message.textContent = texto;
+        message.style.display = 'block';
+    }
+    
+    // Permitir Enter para enviar
+    document.getElementById('code').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') verificarCodigo();
+    });
+    
+    // Auto-focus al cargar
+    document.getElementById('code').focus();
+    </script>
+</body>
+</html>
