@@ -1,17 +1,17 @@
 ﻿<!DOCTYPE html>
 <html>
-<head>
+  <head>
     <script>
-    // Verificar que venga de la página de acceso
-    if (!localStorage.getItem('app_codigo')) {
-        window.location.href = 'index.html';
-    }
-    
-    // Redirigir automáticamente a tu app Flutter
-    window.location.href = 'build/web/index.html';
+      // Verificar que venga de la página de acceso
+      if (!localStorage.getItem("app_codigo")) {
+        window.location.href = "index.html";
+      }
+
+      // Redirigir automáticamente a tu app Flutter
+      window.location.href = "build/web/flutter_app.html";
     </script>
-</head>
-<body>
+  </head>
+  <body>
     <p>Redirigiendo a la aplicación...</p>
-</body>
+  </body>
 </html>
